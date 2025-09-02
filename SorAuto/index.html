@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="ro">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>SorAuto</title>
+    <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+<header>
+    <a class="brand" href="index.html">
+        <img src="images/logo-placeholder.png" class="logo" alt="SorAuto Logo">
+        <h1 id="site-title">SorAuto</h1>
+    </a>
+
+    <button class="menu-toggle" id="menu-toggle">
+        ☰
+    </button>
+
+    <nav id="main-nav">
+        <a href="index.html" id="nav-home">Acasă</a>
+        <a href="about.html" id="nav-about">Despre</a>
+        <a href="services.html" id="nav-services">Servicii</a>
+        <a href="contact.html" id="nav-contact">Contact</a>
+        <button id="language-toggle" class="language-btn">🇷🇴 RO</button>
+    </nav>
+</header>
+
+<main class="container">
+    <section class="hero card">
+        <h2 id="welcome-title">Bine ați venit la SorAuto</h2>
+        <p id="welcome-subtitle">Vindeți, căutați și filtrați mașini doar din Moldova. (MDL / EUR)</p>
+
+        <div class="search-row">
+            <input id="search-input" placeholder="Cauta (model, marca, descriere)..." />
+            <input id="filter-tags" placeholder="Filtrează după taguri (ex: SUV,diesel) - separate prin virgulă" />
+            <div class="price-range-inputs">
+                <input id="price-min" type="number" placeholder="Preț min (MDL)" min="0" />
+                <input id="price-max" type="number" placeholder="Preț max (MDL)" min="0" />
+            </div>
+            <button id="apply-filters" class="btn small">Aplică</button>
+            <button id="clear-filters" class="btn small" style="background:#555;">Curăță</button>
+        </div>
+    </section>
+
+    <!-- Listings -->
+    <section class="card">
+        <div class="section-header">
+            <h3 id="listings-title">Anunțuri</h3>
+            <div class="listing-controls">
+                <button id="favorites-filter" class="btn small secondary hidden">❤️ <span id="favorites-text">Favorite</span></button>
+                <button id="view-toggle-btn" class="view-toggle" title="Toggle între popup și tab nou">
+                    🗖 Vizualizare în popup
+                </button>
+                <select id="sort-select" class="sort-select">
+                    <option value="newest">Cele mai noi</option>
+                    <option value="price-asc">Preț crescător</option>
+                    <option value="price-desc">Preț descrescător</option>
+                    <option value="year-desc">An descrescător</option>
+                    <option value="year-asc">An crescător</option>
+                    <option value="views-desc">Cele mai vizualizate</option>
+                </select>
+            </div>
+        </div>
+        <div id="listings-grid"></div>
+    </section>
+
+    <!-- Authentication & Admin Panel -->
+    <section class="card">
+        <h3 id="create-listing-title">Creează anunț</h3>
+
+        <!-- Auth status and logout -->
+        <div id="auth-status" class="hidden">
+            <div class="flex justify-between align-center mb-2">
+                <span id="login-status" class="muted">Conectat</span>
+                <button id="logout-btn" class="btn small secondary">Deconectare</button>
+            </div>
+        </div>
+
+        <!-- Auth tabs -->
+        <div id="auth-section">
+            <div class="auth-tabs">
+                <button class="auth-tab active" data-tab="login" id="auth-login-tab">Conectare</button>
+                <button class="auth-tab" data-tab="register" id="auth-register-tab">Înregistrare</button>
+            </div>
+
+            <!-- Login form -->
+            <form id="login-form" class="auth-form active">
+                <div class="form-group">
+                    <label>Email</label>
+                    <input id="login-email" type="email" required />
+                </div>
+                <div class="form-group">
+                    <label>Parolă</label>
+                    <input id="login-pass" type="password" required />
+                </div>
+                <button type="submit" class="btn">Conectare</button>
+            </form>
+
+            <!-- Register form -->
+            <form id="register-form" class="auth-form">
+                <div class="form-group">
+                    <label>Nume complet</label>
+                    <input id="register-name" type="text" required />
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input id="register-email" type="email" required />
+                </div>
+                <div class="form-group">
+                    <label>Telefon (opțional)</label>
+                    <input id="register-phone" type="tel" />
+                </div>
+                <div class="form-group">
+                    <label>Parolă</label>
+                    <input id="register-pass" type="password" required />
+                </div>
+                <div class="form-group">
+                    <label>Confirmă parola</label>
+                    <input id="register-confirm" type="password" required />
+                </div>
+                <button type="submit" class="btn success">Înregistrare</button>
+            </form>
+        </div>
+
+        <!-- No posting permission message -->
+        <div id="no-post-message" class="hidden">
+            <div class="message info">
+                <p>👀 Ești conectat, dar nu ai permisiunea de a crea anunțuri.</p>
+                <p class="muted">Poți naviga și vizualiza toate anunțurile disponibile.</p>
+            </div>
+        </div>
+
+        <!-- Admin panel (hidden until login with posting permission) -->
+        <div id="admin-panel" class="hidden">
+            <form id="new-listing-form">
+                <div class="admin-grid">
+                    <div>
+                        <div class="form-group">
+                            <label>Titlu</label>
+                            <input name="title" type="text" required />
+                        </div>
+                        <div class="form-group">
+                            <label>Marca</label>
+                            <input name="brand" type="text" placeholder="ex: BMW, Toyota, Audi..." />
+                        </div>
+                        <div class="form-group">
+                            <label>Model</label>
+                            <input name="model" type="text" placeholder="Introdu modelul..." />
+                        </div>
+                        <div class="form-group">
+                            <label>Preț (MDL)</label>
+                            <input name="price" type="number" required />
+                        </div>
+                        <div class="form-group">
+                            <label>Preț (EUR)</label>
+                            <input name="price_eur" type="number" />
+                        </div>
+                        <div class="form-group">
+                            <label>An</label>
+                            <input name="year" type="number" placeholder="ex: 2020" min="1950" max="2025" />
+                        </div>
+                        <div class="form-group">
+                            <label>Kilometraj (km)</label>
+                            <input name="mileage" type="number" placeholder="ex: 150000" min="0" />
+                        </div>
+                        <div class="form-group">
+                            <label>Tip caroserie</label>
+                            <input name="body_type" type="text" placeholder="ex: Sedan, SUV, Hatchback..." />
+                        </div>
+                        <div class="form-group">
+                            <label>Culoare</label>
+                            <input name="color" type="text" placeholder="ex: Alb, Negru, Argintiu..." />
+                        </div>
+                    </div>
+                    <div>
+                        <div class="form-group">
+                            <label>Tractiune</label>
+                            <input name="drive_type" type="text" placeholder="ex: FWD, AWD, 4WD..." />
+                        </div>
+                        <div class="form-group">
+                            <label>Capacitate motor (L)</label>
+                            <input name="engine_size" type="text" placeholder="ex: 2.0L, 1.6L, Electric..." />
+                        </div>
+                        <div class="form-group">
+                            <label>Locaţie</label>
+                            <input name="location" type="text" placeholder="ex: Chişinău, Bălţi, Orhei..." />
+                        </div>
+                        <div class="form-group">
+                            <label>Contact (telefon/email)</label>
+                            <input name="contact" type="text" required />
+                        </div>
+                    </div>
+                    <div>
+                        <div class="form-group">
+                            <label>Scaune</label>
+                            <input name="seats" type="number" placeholder="ex: 5" min="1" max="12" />
+                        </div>
+                        <div class="form-group">
+                            <label>Transmisie</label>
+                            <select name="transmission">
+                                <option value="">Selectează transmisia...</option>
+                                <option value="Manual">Manual (MT)</option>
+                                <option value="Automatic">Automat (AT)</option>
+                                <option value="CVT">CVT (Continuously Variable)</option>
+                                <option value="DSG">DSG (Direct Shift Gearbox)</option>
+                                <option value="Tiptronic">Tiptronic</option>
+                                <option value="Semi-automatic">Semi-automat</option>
+                                <option value="Altul">Altul</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Combustibil</label>
+                            <select name="fuel">
+                                <option value="">Selectează combustibilul...</option>
+                                <option value="Benzină">Benzină</option>
+                                <option value="Motorină">Motorină (Diesel)</option>
+                                <option value="Hibrid">Hibrid (Benzină + Electric)</option>
+                                <option value="Hibrid Diesel">Hibrid (Diesel + Electric)</option>
+                                <option value="Electric">100% Electric</option>
+                                <option value="GPL">GPL (Gaz)</option>
+                                <option value="CNG">CNG (Gaz natural comprimat)</option>
+                                <option value="Ethanol">Ethanol/E85</option>
+                                <option value="Hydrogen">Hidrogen</option>
+                                <option value="Altul">Altul</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Stare</label>
+                            <input name="condition" type="text" placeholder="ex: Foarte bună, Ca nou..." />
+                        </div>
+                        <div class="form-group">
+                            <label>Proprietari anteriori</label>
+                            <input name="previous_owners" type="text" placeholder="ex: 1, 2, Necunoscut..." />
+                        </div>
+                        <div class="form-group">
+                            <label>Taguri</label>
+                            <div class="tags-checkboxes">
+                                <label><input type="checkbox" name="tag_suv" value="SUV"> SUV</label>
+                                <label><input type="checkbox" name="tag_family" value="Familie"> Familie</label>
+                                <label><input type="checkbox" name="tag_sport" value="Sport"> Sport</label>
+                                <label><input type="checkbox" name="tag_luxury" value="Lux"> Lux</label>
+                                <label><input type="checkbox" name="tag_economical" value="Economic"> Economic</label>
+                                <label><input type="checkbox" name="tag_city" value="Urban"> Urban</label>
+                                <label><input type="checkbox" name="tag_offroad" value="Off-road"> Off-road</label>
+                                <label><input type="checkbox" name="tag_vintage" value="Vintage"> Vintage</label>
+                                <label><input type="checkbox" name="tag_tuned" value="Tunat"> Tunat</label>
+                                <label><input type="checkbox" name="tag_modified" value="Modificat"> Modificat</label>
+                            </div>
+                            <input name="tags_custom" type="text" placeholder="Taguri suplimentare (separate prin virgulă)" style="margin-top:5px;" />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Descriere</label>
+                    <textarea name="description" placeholder="Descriere detaliată a mașinii..."></textarea>
+                </div>
+
+                <!-- Photo upload section -->
+                <div class="form-group">
+                    <label>Fotografii</label>
+                    <div class="photo-upload" id="photo-upload">
+                        <p>📸 Faceți clic sau trageți fotografiile aici</p>
+                        <p class="muted">Până la 10 fotografii, max 5MB fiecare</p>
+                        <input type="file" id="photo-input" multiple accept="image/*" style="display:none" />
+                    </div>
+                    <div id="photo-preview" class="photo-preview"></div>
+                </div>
+
+                <div class="form-row flex-wrap gap-1 mt-2">
+                    <button type="submit" class="btn">Creează anunț</button>
+                    <button id="download-json" type="button" class="btn secondary">Descarcă JSON</button>
+                    <button id="save-local" type="button" class="btn success small">Salvează local</button>
+                    <button id="load-local" type="button" class="btn secondary small">Încarcă local</button>
+                    <label class="btn secondary small" style="margin:0">
+                        Importă JSON
+                        <input id="import-file" type="file" accept=".json" style="display:none">
+                    </label>
+                </div>
+
+                <div id="admin-message"></div>
+            </form>
+        </div>
+    </section>
+
+    <!-- Contact -->
+    <section id="contact-card" class="card">
+        <h3>Contact</h3>
+        <div id="contact-info" class="muted">email / phone</div>
+    </section>
+</main>
+
+<footer class="footer">
+    <div class="container">SorAuto • Mașini din Moldova • <span id="copyright">2025</span></div>
+</footer>
+
+<!-- Car Detail Modal -->
+<div id="car-modal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 id="modal-title">Detalii mașină</h3>
+            <button class="modal-close" id="modal-close">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="car-images">
+                <img id="car-main-image" class="car-main-image" src="" alt="" />
+                <div id="car-thumbnails" class="car-thumbnail-row"></div>
+            </div>
+            
+            <div class="car-details">
+                <div class="detail-group">
+                    <h4>Informații generale</h4>
+                    <p><strong>Marca:</strong> <span id="detail-brand">-</span></p>
+                    <p><strong>Model:</strong> <span id="detail-model">-</span></p>
+                    <p><strong>An:</strong> <span id="detail-year">-</span></p>
+                    <p><strong>Kilometraj:</strong> <span id="detail-mileage">-</span></p>
+                </div>
+                <div class="detail-group">
+                    <h4>Specificații</h4>
+                    <p><strong>Transmisie:</strong> <span id="detail-transmission">-</span></p>
+                    <p><strong>Combustibil:</strong> <span id="detail-fuel">-</span></p>
+                    <p><strong>Scaune:</strong> <span id="detail-seats">-</span></p>
+                    <p><strong>Locație:</strong> <span id="detail-location">-</span></p>
+                </div>
+            </div>
+            
+            <div class="detail-group">
+                <h4>Preț</h4>
+                <p class="price" id="detail-price">-</p>
+                <p id="detail-price-eur" class="muted">-</p>
+            </div>
+            
+            <div class="detail-group">
+                <h4>Descriere</h4>
+                <p id="detail-description">-</p>
+            </div>
+            
+            <div class="detail-group">
+                <h4>Contact</h4>
+                <p><a id="detail-contact" href="">-</a></p>
+            </div>
+            
+            <div id="detail-tags" class="tags"></div>
+            
+            <!-- Listing Stats -->
+            <div class="listing-stats">
+                <div class="stat-item">
+                    <span id="view-count">0</span> <span id="views-text">vizualizări</span>
+                </div>
+                <button id="favorite-btn" class="favorite-btn">
+                    🤍 <span id="favorite-text">Adaugă la favorite</span>
+                </button>
+            </div>
+            
+            <!-- Admin Actions (only for admin users) -->
+            <div id="admin-actions" class="admin-actions hidden">
+                <h4>Acțiuni Administrator</h4>
+                <div class="admin-buttons">
+                    <button id="edit-listing-btn" class="btn small secondary">✏️ Editează</button>
+                    <button id="toggle-sold-btn" class="btn small warning">✅ Marchează ca vândut</button>
+                    <button id="toggle-private-btn" class="btn small">👁️ Setează privat</button>
+                    <button id="delete-listing-btn" class="btn small error">🗑️ Șterge</button>
+                </div>
+            </div>
+            
+            <!-- Comments Section -->
+            <div class="detail-group">
+                <h4>Comentarii</h4>
+                
+                <!-- Comment form (only for logged-in users) -->
+                <div id="comment-form" class="comment-form">
+                    <textarea id="new-comment-text" placeholder="Scrie un comentariu..."></textarea>
+                    <div class="comment-form-actions">
+                        <button type="button" onclick="submitComment(window.currentListingId)">Adaugă comentariu</button>
+                    </div>
+                </div>
+                
+                <!-- Comments container -->
+                <div id="comments-container" class="comments-container">
+                    <!-- Comments will be rendered here -->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Listing Modal -->
+<div id="edit-modal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Editează anunțul</h3>
+            <button class="modal-close" id="edit-modal-close">&times;</button>
+        </div>
+        <div class="modal-body">
+            <form id="edit-listing-form">
+                <div class="admin-grid">
+                    <div>
+                        <div class="form-group">
+                            <label>Titlu</label>
+                            <input id="edit-title" name="title" type="text" required />
+                        </div>
+                        <div class="form-group">
+                            <label>Marca</label>
+                            <input id="edit-brand" name="brand" type="text" />
+                        </div>
+                        <div class="form-group">
+                            <label>Model</label>
+                            <input id="edit-model" name="model" type="text" />
+                        </div>
+                        <div class="form-group">
+                            <label>Preț (MDL)</label>
+                            <input id="edit-price" name="price" type="number" required />
+                        </div>
+                        <div class="form-group">
+                            <label>Preț (EUR)</label>
+                            <input id="edit-price-eur" name="price_eur" type="number" />
+                        </div>
+                        <div class="form-group">
+                            <label>An</label>
+                            <input id="edit-year" name="year" type="text" />
+                        </div>
+                        <div class="form-group">
+                            <label>Kilometraj (km)</label>
+                            <input id="edit-mileage" name="mileage" type="number" />
+                        </div>
+                    </div>
+                    <div>
+                        <div class="form-group">
+                            <label>Scaune</label>
+                            <input id="edit-seats" name="seats" type="number" />
+                        </div>
+                        <div class="form-group">
+                            <label>Transmisie</label>
+                            <select id="edit-transmission" name="transmission">
+                                <option>Manual</option>
+                                <option>Automatic</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Combustibil</label>
+                            <select id="edit-fuel" name="fuel">
+                                <option>Motorină</option>
+                                <option>Benzină</option>
+                                <option>Hibrid</option>
+                                <option>Electric</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Locație</label>
+                            <input id="edit-location" name="location" type="text" />
+                        </div>
+                        <div class="form-group">
+                            <label>Contact (telefon/email)</label>
+                            <input id="edit-contact" name="contact" type="text" required />
+                        </div>
+                        <div class="form-group">
+                            <label>Taguri (ex: SUV, familie)</label>
+                            <input id="edit-tags" name="tags" type="text" placeholder="Separate prin virgulă" />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Descriere</label>
+                    <textarea id="edit-description" name="description" placeholder="Descriere detaliată a mașinii..."></textarea>
+                </div>
+
+                <div class="form-row flex-wrap gap-1 mt-2">
+                    <button type="submit" class="btn success">Salvează modificările</button>
+                    <button type="button" id="cancel-edit-btn" class="btn secondary">Anulează</button>
+                </div>
+
+                <div id="edit-message"></div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="js/settings.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
